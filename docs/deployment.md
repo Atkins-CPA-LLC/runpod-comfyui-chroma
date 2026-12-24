@@ -12,6 +12,10 @@ This repository builds a RunPod Serverless ComfyUI worker from `Dockerfile`.
   - `/comfyui/models/vae`
   - `/comfyui/models/loras`
 
+## Container User
+
+The container runs as `ubuntu`, uid 1000, not root. It can read the baked-in models and write only its input, output, temp, user and custom node folders. If you attach a RunPod network volume that the worker must write to, make the target folder writable by uid 1000.
+
 ## Model Download Inventory
 
 | Component | Source noted in Dockerfile | Local filename |
