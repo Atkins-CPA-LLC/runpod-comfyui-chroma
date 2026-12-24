@@ -8,7 +8,7 @@
 #
 FROM runpod/worker-comfyui:5.7.1-base
 
-RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends wget && rm -rf /var/lib/apt/lists/*
 
 # Model directories
 RUN mkdir -p /comfyui/models/unet /comfyui/models/clip /comfyui/models/vae /comfyui/models/loras
@@ -42,3 +42,10 @@ RUN echo "=== Model sizes ===" && \
     du -h /comfyui/models/vae/* && \
     du -h /comfyui/models/loras/* && \
     echo "=== Total ===" && du -sh /comfyui/models/
+
+# Run as the normal user the base image already has, uid 1000. ComfyUI writes
+# temp files next to its code and keeps its settings and database under user/,
+# so those folders belong to that user. The models stay read-only to it.
+RUN chown ubuntu:ubuntu /comfyui && \
+    chown -R ubuntu:ubuntu /comfyui/input /comfyui/output /comfyui/user /comfyui/custom_nodes
+USER ubuntu
